@@ -1,0 +1,177 @@
+diff --git a/package.json b/package.json
+index 6f60f67..5b50691 100644
+--- a/package.json
++++ b/package.json
+@@ -7,7 +7,8 @@
+     "dev": "vite",
+     "build": "tsc -b && vite build",
+     "lint": "oxlint",
+-    "preview": "vite preview"
++    "preview": "vite preview",
++    "test": "vitest run"
+   },
+   "dependencies": {
+     "@fontsource-variable/fraunces": "^5.3.0",
+diff --git a/src/lib/clustering.test.ts b/src/lib/clustering.test.ts
+new file mode 100644
+index 0000000..f3bf4d4
+--- /dev/null
++++ b/src/lib/clustering.test.ts
+@@ -0,0 +1,50 @@
++import { describe, expect, it } from "vitest";
++import { categoryOf, clusterTabs } from "./clustering";
++
++describe("categoryOf", () => {
++  it("matches listed domains and subdomains", () => {
++    expect(categoryOf("github.com")).toBe("Dev");
++    expect(categoryOf("en.wikipedia.org")).toBe("Research");
++    expect(categoryOf("atcoder.jp")).toBe("Dev");
++  });
++  it("prefers the longest match", () => {
++    expect(categoryOf("aws.amazon.com")).toBe("Dev");
++    expect(categoryOf("amazon.in")).toBe("Shopping");
++  });
++  it("falls back to hostname heuristics", () => {
++    expect(categoryOf("docs.somelib.io")).toBe("Dev");
++    expect(categoryOf("cs.stanford.edu")).toBe("Research");
++    expect(categoryOf("iitd.ac.in")).toBe("Research");
++    expect(categoryOf("randomblog.xyz")).toBeNull();
++  });
++});
++
++let id = 0;
++const T = (title: string, url: string) => ({ id: ++id, title, url });
++
++describe("clusterTabs", () => {
++  it("returns nothing for no tabs", () => {
++    expect(clusterTabs([])).toEqual({ clusters: [], unsorted: [] });
++  });
++
++  it("groups related tabs and keeps every tab accounted for", () => {
++    const tabs = [
++      T("Chug Jug With You", "https://www.youtube.com/watch?v=a"),
++      T("lofi coding mix - YouTube", "https://www.youtube.com/watch?v=b"),
++      T("Rabindranath Tagore - Wikipedia", "https://en.wikipedia.org/wiki/Rabindranath_Tagore"),
++      T("Rabindranath Tagore | Britannica", "https://www.britannica.com/biography/Rabindranath-Tagore"),
++      T("Pull request #12", "https://github.com/4nav/peely/pull/12"),
++      T("AtCoder Beginner Contest 487", "https://atcoder.jp/contests/abc487"),
++      T("Codeforces Round", "https://codeforces.com/contest/2100"),
++      T("Mechanical keyboard review", "https://www.rtings.com/keyboard/reviews"),
++      T("Amazon: desk mat", "https://www.amazon.in/dp/B0XYZ"),
++      T("Some lone page", "https://randomblog.xyz/post"),
++    ];
++    const r = clusterTabs(tabs);
++    const names = r.clusters.map((c) => c.name).sort();
++    expect(names).toEqual(["Dev", "Entertainment", "Research", "Shopping"]);
++    expect(r.unsorted).toEqual([tabs[9].id]);
++    const seen = [...r.clusters.flatMap((c) => c.tabIds), ...r.unsorted].sort((a, b) => a - b);
++    expect(seen).toEqual(tabs.map((t) => t.id).sort((a, b) => a - b));
++  });
++});
+diff --git a/src/lib/clustering.ts b/src/lib/clustering.ts
+index 9c54dcf..97650a4 100644
+--- a/src/lib/clustering.ts
++++ b/src/lib/clustering.ts
+@@ -20,33 +20,62 @@ const THRESHOLD = 0.4
+ 
+ const CATEGORIES: Record<string, string[]> = {
+   Dev: [
+-    'github.com', 'gitlab.com', 'stackoverflow.com', 'stackexchange.com', 'localhost',
+-    'npmjs.com', 'developer.mozilla.org', 'vercel.com', 'netlify.com', 'codepen.io',
+-    'replit.com', 'leetcode.com', 'codeforces.com', 'geeksforgeeks.org', 'w3schools.com',
+-    'react.dev', 'vite.dev', 'docs.python.org', 'developer.chrome.com',
++    'github.com', 'gitlab.com', 'bitbucket.org', 'stackoverflow.com', 'stackexchange.com', 'localhost',
++    'npmjs.com', 'pypi.org', 'crates.io', 'developer.mozilla.org', 'vercel.com', 'netlify.com', 'codepen.io',
++    'jsfiddle.net', 'replit.com', 'leetcode.com', 'codeforces.com', 'atcoder.jp', 'codechef.com',
++    'hackerrank.com', 'cses.fi', 'usaco.org', 'usaco.guide', 'cp-algorithms.com', 'geeksforgeeks.org',
++    'w3schools.com', 'react.dev', 'vite.dev', 'svelte.dev', 'nextjs.org', 'nodejs.org', 'typescriptlang.org',
++    'tailwindcss.com', 'docs.python.org', 'developer.chrome.com', 'go.dev', 'rust-lang.org', 'docker.com',
++    'aws.amazon.com', 'cloud.google.com', 'learn.microsoft.com', 'dev.to', 'hashnode.com', 'kaggle.com',
++    'huggingface.co', 'colab.research.google.com',
+   ],
+   Entertainment: [
+-    'youtube.com', 'netflix.com', 'twitch.tv', 'spotify.com', 'primevideo.com',
+-    'hotstar.com', 'disneyplus.com', 'crunchyroll.com', 'soundcloud.com', 'imdb.com',
++    'youtube.com', 'youtu.be', 'netflix.com', 'twitch.tv', 'spotify.com', 'primevideo.com',
++    'hotstar.com', 'jiocinema.com', 'disneyplus.com', 'crunchyroll.com', 'soundcloud.com', 'imdb.com',
++    'myanimelist.net', 'anilist.co', 'mangadex.org', 'steampowered.com', 'epicgames.com', 'roblox.com',
++    'chess.com', 'lichess.org',
+   ],
+   Social: [
+-    'reddit.com', 'twitter.com', 'x.com', 'instagram.com', 'facebook.com',
+-    'linkedin.com', 'discord.com', 'web.whatsapp.com', 'web.telegram.org',
++    'reddit.com', 'twitter.com', 'x.com', 'instagram.com', 'facebook.com', 'threads.net', 'bsky.app',
++    'linkedin.com', 'discord.com', 'web.whatsapp.com', 'web.telegram.org', 't.me', 'pinterest.com',
++    'tumblr.com', 'quora.com', 'snapchat.com', 'news.ycombinator.com',
+   ],
+   Shopping: [
+-    'amazon.com', 'amazon.in', 'flipkart.com', 'ebay.com', 'etsy.com',
+-    'aliexpress.com', 'walmart.com',
++    'amazon.com', 'amazon.in', 'amazon.co.uk', 'flipkart.com', 'ebay.com', 'etsy.com',
++    'aliexpress.com', 'walmart.com', 'target.com', 'bestbuy.com', 'newegg.com', 'myntra.com',
++    'meesho.com', 'ajio.com', 'nykaa.com', 'ikea.com', 'rtings.com',
+   ],
+   Research: [
+-    'arxiv.org', 'wikipedia.org', 'scholar.google.com', 'semanticscholar.org', 'nature.com',
+-    'sciencedirect.com', 'researchgate.net', 'openreview.net', 'acm.org', 'ieee.org', 'jstor.org',
++    'arxiv.org', 'wikipedia.org', 'wikimedia.org', 'wiktionary.org', 'scholar.google.com',
++    'semanticscholar.org', 'nature.com', 'sciencedirect.com', 'springer.com', 'researchgate.net',
++    'openreview.net', 'acm.org', 'ieee.org', 'jstor.org', 'pubmed.ncbi.nlm.nih.gov', 'ncbi.nlm.nih.gov',
++    'biorxiv.org', 'medrxiv.org', 'britannica.com', 'khanacademy.org', 'coursera.org', 'edx.org',
++    'nptel.ac.in', 'wolframalpha.com', 'archive.org', 'goodreads.com',
+   ],
+   Work: [
+-    'docs.google.com', 'drive.google.com', 'sheets.google.com', 'notion.so', 'figma.com',
+-    'slack.com', 'trello.com', 'atlassian.net', 'calendar.google.com',
++    'docs.google.com', 'drive.google.com', 'sheets.google.com', 'slides.google.com', 'notion.so',
++    'figma.com', 'slack.com', 'trello.com', 'atlassian.net', 'calendar.google.com', 'meet.google.com',
++    'zoom.us', 'teams.microsoft.com', 'office.com', 'canva.com', 'miro.com', 'airtable.com',
++    'asana.com', 'linear.app', 'dropbox.com', 'overleaf.com',
++  ],
++  Mail: ['mail.google.com', 'outlook.live.com', 'outlook.office.com', 'mail.yahoo.com', 'proton.me'],
++  AI: [
++    'chatgpt.com', 'openai.com', 'claude.ai', 'anthropic.com', 'gemini.google.com', 'aistudio.google.com',
++    'perplexity.ai', 'poe.com', 'copilot.microsoft.com', 'deepseek.com', 'grok.com',
++  ],
++  News: [
++    'bbc.com', 'bbc.co.uk', 'nytimes.com', 'theguardian.com', 'cnn.com', 'reuters.com', 'bloomberg.com',
++    'washingtonpost.com', 'thehindu.com', 'ndtv.com', 'indianexpress.com', 'hindustantimes.com',
++    'timesofindia.indiatimes.com', 'espn.com', 'espncricinfo.com', 'cricbuzz.com',
++  ],
++  Finance: [
++    'zerodha.com', 'groww.in', 'tradingview.com', 'investing.com', 'moneycontrol.com', 'finance.yahoo.com',
++    'coinmarketcap.com', 'coingecko.com', 'binance.com', 'robinhood.com',
++  ],
++  Travel: [
++    'booking.com', 'airbnb.com', 'makemytrip.com', 'tripadvisor.com', 'skyscanner.com', 'irctc.co.in',
++    'maps.google.com',
+   ],
+-  Mail: ['mail.google.com', 'outlook.live.com', 'outlook.office.com'],
+-  AI: ['chatgpt.com', 'claude.ai', 'gemini.google.com'],
+ }
+ 
+ const STOP = new Set([
+@@ -60,9 +89,21 @@ const hostOf = (url: string): string => {
+ }
+ 
+ export function categoryOf(host:string):string | null {
+-    for(const [name, domain] of Object.entries(CATEGORIES)){
+-        if(domain.some((d) => host === d || host.endsWith('.' + d)))return name
++    // longest matching domain wins, so aws.amazon.com is Dev even though amazon.com is Shopping
++    let best: string | null = null
++    let bestLen = 0
++    for(const [name, domains] of Object.entries(CATEGORIES)){
++        for(const d of domains){
++            if(d.length > bestLen && (host === d || host.endsWith('.' + d))){
++                best = name
++                bestLen = d.length
++            }
++        }
+     }
++    if(best)return best
++    // fallbacks for hosts we've never listed
++    if(/^(docs|developer|developers|dev)\./.test(host))return 'Dev'
++    if(host.endsWith('.edu') || /\.(ac|edu)\.[a-z]{2}$/.test(host) || host.includes('wiki'))return 'Research'
+     return null
+ }
+ 

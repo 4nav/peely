@@ -20,33 +20,62 @@ const THRESHOLD = 0.4
 
 const CATEGORIES: Record<string, string[]> = {
   Dev: [
-    'github.com', 'gitlab.com', 'stackoverflow.com', 'stackexchange.com', 'localhost',
-    'npmjs.com', 'developer.mozilla.org', 'vercel.com', 'netlify.com', 'codepen.io',
-    'replit.com', 'leetcode.com', 'codeforces.com', 'geeksforgeeks.org', 'w3schools.com',
-    'react.dev', 'vite.dev', 'docs.python.org', 'developer.chrome.com',
+    'github.com', 'gitlab.com', 'bitbucket.org', 'stackoverflow.com', 'stackexchange.com', 'localhost',
+    'npmjs.com', 'pypi.org', 'crates.io', 'developer.mozilla.org', 'vercel.com', 'netlify.com', 'codepen.io',
+    'jsfiddle.net', 'replit.com', 'leetcode.com', 'codeforces.com', 'atcoder.jp', 'codechef.com',
+    'hackerrank.com', 'cses.fi', 'usaco.org', 'usaco.guide', 'cp-algorithms.com', 'geeksforgeeks.org',
+    'w3schools.com', 'react.dev', 'vite.dev', 'svelte.dev', 'nextjs.org', 'nodejs.org', 'typescriptlang.org',
+    'tailwindcss.com', 'docs.python.org', 'developer.chrome.com', 'go.dev', 'rust-lang.org', 'docker.com',
+    'aws.amazon.com', 'cloud.google.com', 'learn.microsoft.com', 'dev.to', 'hashnode.com', 'kaggle.com',
+    'huggingface.co', 'colab.research.google.com',
   ],
   Entertainment: [
-    'youtube.com', 'netflix.com', 'twitch.tv', 'spotify.com', 'primevideo.com',
-    'hotstar.com', 'disneyplus.com', 'crunchyroll.com', 'soundcloud.com', 'imdb.com',
+    'youtube.com', 'youtu.be', 'netflix.com', 'twitch.tv', 'spotify.com', 'primevideo.com',
+    'hotstar.com', 'jiocinema.com', 'disneyplus.com', 'crunchyroll.com', 'soundcloud.com', 'imdb.com',
+    'myanimelist.net', 'anilist.co', 'mangadex.org', 'steampowered.com', 'epicgames.com', 'roblox.com',
+    'chess.com', 'lichess.org',
   ],
   Social: [
-    'reddit.com', 'twitter.com', 'x.com', 'instagram.com', 'facebook.com',
-    'linkedin.com', 'discord.com', 'web.whatsapp.com', 'web.telegram.org',
+    'reddit.com', 'twitter.com', 'x.com', 'instagram.com', 'facebook.com', 'threads.net', 'bsky.app',
+    'linkedin.com', 'discord.com', 'web.whatsapp.com', 'web.telegram.org', 't.me', 'pinterest.com',
+    'tumblr.com', 'quora.com', 'snapchat.com', 'news.ycombinator.com',
   ],
   Shopping: [
-    'amazon.com', 'amazon.in', 'flipkart.com', 'ebay.com', 'etsy.com',
-    'aliexpress.com', 'walmart.com',
+    'amazon.com', 'amazon.in', 'amazon.co.uk', 'flipkart.com', 'ebay.com', 'etsy.com',
+    'aliexpress.com', 'walmart.com', 'target.com', 'bestbuy.com', 'newegg.com', 'myntra.com',
+    'meesho.com', 'ajio.com', 'nykaa.com', 'ikea.com', 'rtings.com',
   ],
   Research: [
-    'arxiv.org', 'wikipedia.org', 'scholar.google.com', 'semanticscholar.org', 'nature.com',
-    'sciencedirect.com', 'researchgate.net', 'openreview.net', 'acm.org', 'ieee.org', 'jstor.org',
+    'arxiv.org', 'wikipedia.org', 'wikimedia.org', 'wiktionary.org', 'scholar.google.com',
+    'semanticscholar.org', 'nature.com', 'sciencedirect.com', 'springer.com', 'researchgate.net',
+    'openreview.net', 'acm.org', 'ieee.org', 'jstor.org', 'pubmed.ncbi.nlm.nih.gov', 'ncbi.nlm.nih.gov',
+    'biorxiv.org', 'medrxiv.org', 'britannica.com', 'khanacademy.org', 'coursera.org', 'edx.org',
+    'nptel.ac.in', 'wolframalpha.com', 'archive.org', 'goodreads.com',
   ],
   Work: [
-    'docs.google.com', 'drive.google.com', 'sheets.google.com', 'notion.so', 'figma.com',
-    'slack.com', 'trello.com', 'atlassian.net', 'calendar.google.com',
+    'docs.google.com', 'drive.google.com', 'sheets.google.com', 'slides.google.com', 'notion.so',
+    'figma.com', 'slack.com', 'trello.com', 'atlassian.net', 'calendar.google.com', 'meet.google.com',
+    'zoom.us', 'teams.microsoft.com', 'office.com', 'canva.com', 'miro.com', 'airtable.com',
+    'asana.com', 'linear.app', 'dropbox.com', 'overleaf.com',
   ],
-  Mail: ['mail.google.com', 'outlook.live.com', 'outlook.office.com'],
-  AI: ['chatgpt.com', 'claude.ai', 'gemini.google.com'],
+  Mail: ['mail.google.com', 'outlook.live.com', 'outlook.office.com', 'mail.yahoo.com', 'proton.me'],
+  AI: [
+    'chatgpt.com', 'openai.com', 'claude.ai', 'anthropic.com', 'gemini.google.com', 'aistudio.google.com',
+    'perplexity.ai', 'poe.com', 'copilot.microsoft.com', 'deepseek.com', 'grok.com',
+  ],
+  News: [
+    'bbc.com', 'bbc.co.uk', 'nytimes.com', 'theguardian.com', 'cnn.com', 'reuters.com', 'bloomberg.com',
+    'washingtonpost.com', 'thehindu.com', 'ndtv.com', 'indianexpress.com', 'hindustantimes.com',
+    'timesofindia.indiatimes.com', 'espn.com', 'espncricinfo.com', 'cricbuzz.com',
+  ],
+  Finance: [
+    'zerodha.com', 'groww.in', 'tradingview.com', 'investing.com', 'moneycontrol.com', 'finance.yahoo.com',
+    'coinmarketcap.com', 'coingecko.com', 'binance.com', 'robinhood.com',
+  ],
+  Travel: [
+    'booking.com', 'airbnb.com', 'makemytrip.com', 'tripadvisor.com', 'skyscanner.com', 'irctc.co.in',
+    'maps.google.com',
+  ],
 }
 
 const STOP = new Set([
@@ -60,9 +89,21 @@ const hostOf = (url: string): string => {
 }
 
 export function categoryOf(host:string):string | null {
-    for(const [name, domain] of Object.entries(CATEGORIES)){
-        if(domain.some((d) => host === d || host.endsWith('.' + d)))return name
+    // longest matching domain wins, so aws.amazon.com is Dev even though amazon.com is Shopping
+    let best: string | null = null
+    let bestLen = 0
+    for(const [name, domains] of Object.entries(CATEGORIES)){
+        for(const d of domains){
+            if(d.length > bestLen && (host === d || host.endsWith('.' + d))){
+                best = name
+                bestLen = d.length
+            }
+        }
     }
+    if(best)return best
+    // fallbacks for hosts we've never listed
+    if(/^(docs|developer|developers|dev)\./.test(host))return 'Dev'
+    if(host.endsWith('.edu') || /\.(ac|edu)\.[a-z]{2}$/.test(host) || host.includes('wiki'))return 'Research'
     return null
 }
 
