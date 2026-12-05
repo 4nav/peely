@@ -1,0 +1,69 @@
+diff --git a/src/App.tsx b/src/App.tsx
+index bd94320..92cd9dd 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -141,7 +141,7 @@ export default function App(){
+ 
+       {view === 'review' && plan && (
+         <Review
+-          plan={plan} unsorted={unsorted.length} titleOf={titleOf} busy={busy}
++          plan={plan} unsorted={unsorted} titleOf={titleOf} busy={busy}
+           onChange={setPlan}
+           onRescan={scan}
+           onBack={() => { setPlan(null); setUnsorted([]); setView('workspaces'); }}
+diff --git a/src/components/Review.tsx b/src/components/Review.tsx
+index dd1231f..912fe02 100644
+--- a/src/components/Review.tsx
++++ b/src/components/Review.tsx
+@@ -6,7 +6,7 @@ import Banana from "./Banana";
+ 
+ interface Props {
+   plan: PlanItem[];
+-  unsorted: number;
++  unsorted: number[];
+   titleOf: (id: number) => string;
+   busy: boolean;
+   onChange: (plan: PlanItem[]) => void;
+@@ -53,11 +53,10 @@ export default function Review({ plan, unsorted, titleOf, busy, onChange, onAppl
+         </header>
+ 
+         {plan.length === 0 ? (
+-          <p className="empty">Nothing to group: no loose tabs, or none looked related.</p>
++          <p className="empty">No suggestions: no loose tabs, or none looked related.</p>
+         ) : (
+           <p className="banner">
+             {plural(total, "tab")} became {plural(plan.length, "suggested workspace")}. Rename them or switch any off. Nothing changes until you approve.
+-            {unsorted > 0 && ` ${plural(unsorted, "tab")} didn't fit anywhere and stay as they are.`}
+           </p>
+         )}
+ 
+@@ -70,6 +69,20 @@ export default function Review({ plan, unsorted, titleOf, busy, onChange, onAppl
+             onChange={(x) => onChange(plan.map((p, j) => (j === i ? x : p)))}
+           />
+         ))}
++
++        {unsorted.length > 0 && (
++          <section className="card">
++            <div className="card-top">
++              <span className="dot" style={{ background: COLOR_HEX.grey }} />
++              <span className="name">Ungrouped</span>
++              <span className="count">{plural(unsorted.length, "tab")}</span>
++            </div>
++            <p className="meta">These didn't fit a suggestion and stay as they are.</p>
++            <ul className="tablist all">
++              {unsorted.map((id) => <li key={id}>{titleOf(id)}</li>)}
++            </ul>
++          </section>
++        )}
+       </div>
+       <footer className="footer">
+         <button className="btn primary wide" disabled={on === 0 || busy} onClick={onApply}>Apply {plural(on, "workspace")}</button>
+diff --git a/src/index.css b/src/index.css
+index 5809794..1fb05f6 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -76,3 +76,4 @@ summary.card-top { cursor: pointer; list-style: none; }
+ .snaps small { display: block; color: var(--muted); }
+ 
+ .note { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
++.tablist.all li { padding: 2px 0; }

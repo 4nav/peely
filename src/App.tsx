@@ -141,7 +141,7 @@ export default function App(){
 
       {view === 'review' && plan && (
         <Review
-          plan={plan} unsorted={unsorted.length} titleOf={titleOf} busy={busy}
+          plan={plan} unsorted={unsorted} titleOf={titleOf} busy={busy}
           onChange={setPlan}
           onRescan={scan}
           onBack={() => { setPlan(null); setUnsorted([]); setView('workspaces'); }}

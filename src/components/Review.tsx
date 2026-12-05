@@ -6,7 +6,7 @@ import Banana from "./Banana";
 
 interface Props {
   plan: PlanItem[];
-  unsorted: number;
+  unsorted: number[];
   titleOf: (id: number) => string;
   busy: boolean;
   onChange: (plan: PlanItem[]) => void;
@@ -53,11 +53,10 @@ export default function Review({ plan, unsorted, titleOf, busy, onChange, onAppl
         </header>
 
         {plan.length === 0 ? (
-          <p className="empty">Nothing to group: no loose tabs, or none looked related.</p>
+          <p className="empty">No suggestions: no loose tabs, or none looked related.</p>
         ) : (
           <p className="banner">
             {plural(total, "tab")} became {plural(plan.length, "suggested workspace")}. Rename them or switch any off. Nothing changes until you approve.
-            {unsorted > 0 && ` ${plural(unsorted, "tab")} didn't fit anywhere and stay as they are.`}
           </p>
         )}
 
@@ -70,6 +69,20 @@ export default function Review({ plan, unsorted, titleOf, busy, onChange, onAppl
             onChange={(x) => onChange(plan.map((p, j) => (j === i ? x : p)))}
           />
         ))}
+
+        {unsorted.length > 0 && (
+          <section className="card">
+            <div className="card-top">
+              <span className="dot" style={{ background: COLOR_HEX.grey }} />
+              <span className="name">Ungrouped</span>
+              <span className="count">{plural(unsorted.length, "tab")}</span>
+            </div>
+            <p className="meta">These didn't fit a suggestion and stay as they are.</p>
+            <ul className="tablist all">
+              {unsorted.map((id) => <li key={id}>{titleOf(id)}</li>)}
+            </ul>
+          </section>
+        )}
       </div>
       <footer className="footer">
         <button className="btn primary wide" disabled={on === 0 || busy} onClick={onApply}>Apply {plural(on, "workspace")}</button>
